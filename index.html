@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog Garem Store</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; }
+  .kartu { border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin: 8px 0; }
+  .kartu img { width: 100%; border-radius: 8px; }
+  .harga { font-weight: bold; font-size: 1.2em; }
+</style>
+</head>
+<body>
+<h1>Katalog Garem Store</h1>
+<input id="cari" placeholder="Cari merk / model..." style="width:100%;padding:8px">
+<div id="daftar"></div>
+<script>
+const ID_SHEET = "1FwKgaL9nKARNuJSIAtbI8p4MnASPxI_BsjypKpcAgm0";
+const url = "https://docs.google.com/spreadsheets/d/" + ID_SHEET +
+            "/gviz/tq?tqx=out:json&headers=1&sheet=Katalog";
+let data = [];
+function tampil(list) {
+  document.getElementById("daftar").innerHTML = list.map(r =>
+    `<div class="kartu">
+       ${r.Foto ? `<img src="${r.Foto}">` : ""}
+       <div>${r.Merk} ${r.Model} ${r.RAM}/${r.Storage} ${r.Warna}</div>
+       <div class="harga">Rp${Number(r.Harga).toLocaleString("id-ID")}</div>
+       <div>Stok: ${r.Stok}</div>
+     </div>`).join("");
+}
+fetch(url).then(r => r.text()).then(t => {
+  const json = JSON.parse(t.substring(t.indexOf("{"), t.lastIndexOf("}") + 1));
+  const cols = json.table.cols.map(c => c.label);
+  data = json.table.rows.map(r => {
+    const o = {};
+    r.c.forEach((cell, i) => o[cols[i]] = cell ? cell.v : "");
+    return o;
+  });
+  tampil(data);
+});
+document.getElementById("cari").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  tampil(data.filter(r => (r.Merk + " " + r.Model).toLowerCase().includes(q)));
+});
+</script>
+</body>
+</html>
