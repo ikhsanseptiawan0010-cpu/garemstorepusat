@@ -611,7 +611,8 @@
       var produkAktif = null;
 
       function formatRupiah(angka) {
-        return "Rp" + Number(angka || 0).toLocaleString("id-ID");
+        if (!angka) return "Tanya harga";
+        return "Rp" + Number(angka).toLocaleString("id-ID");
       }
       function esc(teks) {
         return String(teks == null ? "" : teks)
@@ -729,8 +730,9 @@
         }).join("");
 
         var pesanWA = "Halo " + CONFIG.namaToko + ", saya mau tanya produk " +
-          p.nama + " (" + p.ram + " / " + p.storage + ", " + p.warna + ") harga " +
-          formatRupiah(p.hargaPasang) + ". Masih ready?";
+          p.nama + " (" + p.ram + " / " + p.storage + ", " + p.warna + ") " +
+          (p.hargaPasang ? "harga " + formatRupiah(p.hargaPasang) + ". " : "harganya berapa? ") +
+          "Masih ready?";
         var linkWA = "https://wa.me/" + CONFIG.nomorWA + "?text=" + encodeURIComponent(pesanWA);
 
         var chipsHtml = "";
