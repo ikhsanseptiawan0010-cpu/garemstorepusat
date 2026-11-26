@@ -406,7 +406,7 @@
          - linkMaps   : link Google Maps toko kamu (dari tombol
                         "Bagikan" di Google Maps → "Salin link").
          - logo       : alamat gambar logo toko. Boleh dikosongkan
-                        ("") — nanti tampil kotak bertuliskan LOGO.
+                        ("") — nanti tampil kotak inisial nama toko.
                         Bisa juga memakai link foto Google Drive
                         dengan format thumbnail (lihat tutorial di
                         bagian atas file ini).
@@ -473,7 +473,12 @@
           CONFIG = {
             namaToko: profil["Nama Toko"] || "Garem Store",
             kota: "",
-            nomorWA: String(profil.nomor_wa || "").replace(/[^0-9]/g, ""),
+            nomorWA: (function (no) {
+              no = String(no || "").replace(/[^0-9]/g, "");
+              if (no.charAt(0) === "0") return "62" + no.slice(1);
+              if (no.charAt(0) === "8") return "62" + no;
+              return no;
+            })(profil.nomor_wa),
             alamat: profil.alamat || "",
             linkMaps: "",
             logo: profil.logo_url || "",
@@ -629,10 +634,13 @@
         if (CONFIG.logo) {
           $("logoBox").innerHTML = '<img src="' + esc(CONFIG.logo) + '" alt="Logo ' + esc(CONFIG.namaToko) + '" />';
         } else {
+          var kataNama = String(CONFIG.namaToko || "?").trim().split(/\s+/);
+          var inisial = (kataNama[0] ? kataNama[0].charAt(0) : "?") +
+            (kataNama[1] ? kataNama[1].charAt(0) : "");
           $("logoBox").innerHTML =
             '<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">' +
             '<rect width="52" height="52" fill="#122440"/>' +
-            '<text x="26" y="31" font-family="Arial" font-size="11" font-weight="bold" fill="#93a7c6" text-anchor="middle">LOGO</text></svg>';
+            '<text x="26" y="32" font-family="Arial" font-size="18" font-weight="bold" fill="#93a7c6" text-anchor="middle">' + esc(inisial.toUpperCase()) + '</text></svg>';
         }
       }
 
