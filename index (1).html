@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Template Katalog — Model v2 (Kosong)</title>
+    <style>
+      :root {
+        --bg: #060b16;
+        --panel: #0a1322;
+        --card: #0d1930;
+        --card-hover: #111f3c;
+        --line: #1d2d4a;
+        --text: #eef3fc;
+        --muted: #93a7c6;
+        --accent: #3b82f6;
+        --accent-soft: #60a5fa;
+        --wa: #25d366;
+        --danger: #f87171;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input { font: inherit; }
+      button, [role="button"], input { min-height: 2.25rem; }
+      img { display: block; max-width: 100%; }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        position: sticky; top: 0; z-index: 40;
+        background: rgba(6, 11, 22, 0.96);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-inner {
+        max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .logo-box {
+        width: 52px; height: 52px; flex: 0 0 auto;
+        border-radius: 12px; overflow: hidden;
+        border: 1px solid var(--line); background: var(--card);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+      .store-id { flex: 1 1 auto; min-width: 0; }
+      .store-name {
+        font-size: 1.25rem; font-weight: 800; letter-spacing: 0.2px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .store-city { color: var(--muted); font-size: 0.85rem; margin-top: 1px; }
+      .btn-share-header {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--card); color: var(--text);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 8px 14px; cursor: pointer; font-weight: 600;
+      }
+      .btn-share-header:hover { background: var(--card-hover); border-color: var(--accent); }
+      .btn-share-header svg { width: 18px; height: 18px; }
+
+      /* ---------- Layout ---------- */
+      main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+
+      /* ---------- Pencarian ---------- */
+      .search-wrap { position: relative; margin-bottom: 14px; }
+      .search-wrap svg {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        width: 20px; height: 20px; color: var(--muted); pointer-events: none;
+      }
+      .search-input {
+        width: 100%; padding: 12px 14px 12px 44px;
+        background: var(--panel); color: var(--text);
+        border: 1px solid var(--line); border-radius: 12px;
+        font-size: 1rem; outline: none;
+      }
+      .search-input::placeholder { color: var(--muted); }
+      .search-input:focus { border-color: var(--accent); }
+
+      /* ---------- Chip filter merk ---------- */
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .chip {
+        padding: 7px 16px; border-radius: 999px; cursor: pointer;
+        background: var(--panel); color: var(--muted);
+        border: 1px solid var(--line); font-weight: 600; font-size: 0.92rem;
+      }
+      .chip:hover { color: var(--text); border-color: var(--accent-soft); }
+      .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      .result-count { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+
+      /* ---------- Grid produk ---------- */
+      .grid {
+        display: grid; gap: 14px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 960px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+        overflow: hidden; cursor: pointer; text-align: left; padding: 0; color: var(--text);
+        display: flex; flex-direction: column; width: 100%;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .card:hover { border-color: var(--accent); background: var(--card-hover); }
+      .card-photo { aspect-ratio: 4 / 5; background: #0a1425; overflow: hidden; }
+      .card-photo img { width: 100%; height: 100%; object-fit: cover; }
+      .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .card-brand { color: var(--accent-soft); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .card-name { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+      .card-meta { color: var(--muted); font-size: 0.85rem; }
+      .card-price { color: #fff; font-weight: 800; font-size: 1.12rem; margin-top: 6px; }
+      .card-foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .badge {
+        font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+        background: rgba(59, 130, 246, 0.16); color: var(--accent-soft); border: 1px solid rgba(59,130,246,0.4);
+      }
+      .badge.habis { background: rgba(248, 113, 113, 0.12); color: var(--danger); border-color: rgba(248,113,113,0.4); }
+      .card-detail-hint { color: var(--muted); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+      @media (max-width: 480px) {
+        .logo-box { width: 44px; height: 44px; border-radius: 10px; }
+        .store-name { font-size: 1.05rem; }
+        .store-city { font-size: 0.8rem; }
+        .btn-share-header { padding: 8px 11px; font-size: 0.92rem; }
+        .header-inner { gap: 10px; padding: 10px 14px; }
+      }
+      .empty-state {
+        text-align: center; color: var(--muted); padding: 48px 16px;
+        border: 1px dashed var(--line); border-radius: 16px; background: var(--panel);
+      }
+      .empty-state strong { color: var(--text); display: block; font-size: 1.05rem; margin-bottom: 6px; }
+
+      /* ---------- Footer ---------- */
+      footer { border-top: 1px solid var(--line); background: var(--panel); }
+      .footer-inner { max-width: 1120px; margin: 0 auto; padding: 22px 16px 30px; color: var(--muted); font-size: 0.92rem; }
+      .footer-inner .f-name { color: var(--text); font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
+      .footer-inner a { color: var(--accent-soft); text-decoration: none; font-weight: 600; }
+      .footer-inner a:hover { text-decoration: underline; }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
+      .footer-links a { display: inline-flex; align-items: center; min-height: 2rem; }
+
+      /* ---------- Modal detail ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60;
+        background: rgba(2, 5, 11, 0.78);
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .overlay.open { display: flex; }
+      @media (min-width: 760px) { .overlay { align-items: center; padding: 24px; } }
+      .modal {
+        background: var(--panel); width: 100%; max-width: 920px;
+        max-height: 92vh; overflow-y: auto;
+        border: 1px solid var(--line); border-radius: 20px 20px 0 0;
+      }
+      @media (min-width: 760px) { .modal { border-radius: 20px; } }
+      .modal-head {
+        position: sticky; top: 0; z-index: 2;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 18px; background: var(--panel); border-bottom: 1px solid var(--line);
+      }
+      .modal-head .m-title { font-weight: 800; font-size: 1.05rem; }
+      .btn-close {
+        width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto;
+        background: var(--card); border: 1px solid var(--line); color: var(--text);
+        cursor: pointer; font-size: 1.15rem; line-height: 1;
+      }
+      .btn-close:hover { border-color: var(--danger); color: var(--danger); }
+      .modal-body { padding: 18px; }
+      @media (min-width: 760px) {
+        .modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+      }
+      .gallery-main {
+        border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+        background: #0a1425; cursor: zoom-in; position: relative;
+      }
+      .gallery-main img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+      .gallery-zoom-hint {
+        position: absolute; right: 10px; bottom: 10px;
+        background: rgba(2, 6, 14, 0.75); color: #dbe7fb;
+        font-size: 0.75rem; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+        pointer-events: none;
+      }
+      .thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .thumb {
+        width: 62px; height: 62px; border-radius: 10px; overflow: hidden; padding: 0;
+        border: 2px solid var(--line); background: #0a1425; cursor: pointer;
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .thumb.active { border-color: var(--accent); }
+      .d-brand { color: var(--accent-soft); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .d-name { font-size: 1.45rem; font-weight: 800; line-height: 1.25; margin: 2px 0 4px; }
+      .d-price { font-size: 1.5rem; font-weight: 800; color: #fff; margin: 6px 0 12px; }
+      .info-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .info-chip {
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        padding: 7px 12px; font-size: 0.85rem; color: var(--muted);
+      }
+      .info-chip b { color: var(--text); font-weight: 700; }
+      .section-title { font-size: 1rem; font-weight: 800; margin: 20px 0 10px; }
+      table.spec { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+      table.spec th, table.spec td {
+        text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top;
+      }
+      table.spec th { color: var(--muted); font-weight: 600; width: 38%; }
+      table.spec td { color: var(--text); font-weight: 600; }
+      table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: none; }
+      .warranty-box {
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+      }
+      .warranty-box + .warranty-box { margin-top: 10px; }
+      .warranty-box h4 { margin: 0 0 6px; font-size: 0.95rem; }
+      .warranty-box p { margin: 0 0 6px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+      .warranty-box p:last-child { margin-bottom: 0; }
+      .warranty-box p b { color: var(--text); }
+      .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .btn-wa {
+        flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        background: var(--wa); color: #06280f; font-weight: 800; text-decoration: none;
+        border-radius: 12px; padding: 13px 16px; min-height: 3rem;
+      }
+      .btn-wa svg { width: 20px; height: 20px; }
+      .btn-share-detail {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        background: var(--card); color: var(--text); font-weight: 700;
+        border: 1px solid var(--line); border-radius: 12px; padding: 13px 18px; cursor: pointer; min-height: 3rem;
+      }
+      .btn-share-detail:hover { border-color: var(--accent); }
+      .btn-share-detail svg { width: 18px; height: 18px; }
+
+      /* ---------- Lightbox ---------- */
+      .lightbox {
+        position: fixed; inset: 0; z-index: 80; background: #01040a;
+        display: none; flex-direction: column;
+      }
+      .lightbox.open { display: flex; }
+      .lb-stage { flex: 1; overflow: hidden; position: relative; touch-action: none; }
+      .lb-stage img {
+        position: absolute; left: 50%; top: 50%;
+        max-width: 92vw; max-height: 82vh; object-fit: contain;
+        transform: translate(-50%, -50%);
+        user-select: none; -webkit-user-drag: none;
+      }
+      .lb-bar {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      }
+      .lb-btn {
+        min-width: 46px; height: 46px; padding: 0 14px; border-radius: 12px;
+        background: var(--card); border: 1px solid var(--line); color: var(--text);
+        font-size: 1.15rem; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .lb-btn:hover { border-color: var(--accent); }
+      .lb-counter { color: var(--muted); font-size: 0.9rem; font-weight: 600; min-width: 52px; text-align: center; }
+      .lb-close { position: absolute; top: 12px; right: 12px; z-index: 3; }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+        background: #12233f; color: #fff; border: 1px solid var(--accent);
+        padding: 11px 20px; border-radius: 999px; font-weight: 700; font-size: 0.92rem;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 100;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+  </head>
+  <body>
+    <!--
+      ================================================================
+      TUTORIAL SINGKAT TEMPLATE KATALOG INI — BACA DULU SEBELUM EDIT
+      ================================================================
+      File ini adalah SATU halaman katalog toko yang utuh. Semua isi
+      (nama toko, nomor WhatsApp, produk, harga, foto) masih CONTOH /
+      PLACEHOLDER. Tugas kamu cuma mengganti isinya dengan data toko
+      kamu sendiri. Tidak perlu paham coding — cukup ganti teks di
+      dua tempat yang sudah ditandai di bagian bawah file ini:
+
+        1) CONFIG      → data toko kamu (nama, kota, nomor WA,
+                         alamat, link Google Maps, garansi toko).
+        2) DATA PRODUK → daftar HP yang kamu jual. Satu blok { ... }
+                         = satu produk. Salin bloknya untuk menambah
+                         produk, hapus bloknya untuk mengurangi.
+
+      FOTO PRODUK DARI GOOGLE DRIVE:
+        - Upload foto unit ke Google Drive kamu.
+        - Klik kanan file foto → "Bagikan" → ubah akses menjadi
+          "Siapa saja yang memiliki link" (Anyone with the link).
+        - Salin link-nya, ambil bagian ID-nya. Contoh link asli:
+            https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view
+          ID-nya adalah: 1AbCdEfGhIjKlMnOp
+        - Tulis alamat foto di data produk dengan format:
+            https://drive.google.com/thumbnail?id=<ID>&sz=w1000
+          (ganti <ID> dengan ID foto kamu). Boleh juga langsung
+          memakai alamat gambar dari mana saja (https://...).
+
+      CARA ONLINE-KAN (GITHUB PAGES) — gratis:
+        1. Buat akun di https://github.com (kalau belum punya).
+        2. Klik "New repository", beri nama bebas, pilih Public,
+           lalu "Create repository".
+        3. Klik "uploading an existing file", unggah file ini, lalu
+           GANTI NAMANYA menjadi: index.html  (wajib persis begitu).
+        4. Klik "Commit changes".
+        5. Masuk ke tab Settings → Pages → di bagian "Branch" pilih
+           "main" dan folder "/ (root)" → Save.
+        6. Tunggu 1–2 menit. Katalog kamu online di alamat:
+             https://<username-kamu>.github.io/<nama-repo>/
+           Alamat itulah yang kamu bagikan ke calon pembeli.
+
+      Selamat mencoba — semua teks contoh di bawah aman diganti.
+      ================================================================
+    -->
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo-box" id="logoBox" aria-hidden="true"></div>
+        <div class="store-id">
+          <div class="store-name" id="storeName">Nama Toko Kamu</div>
+          <div class="store-city" id="storeCity">Kota Kamu</div>
+        </div>
+        <button class="btn-share-header" id="btnShareCatalog" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          Bagikan
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Cari HP… contoh: ketik nama atau merk" autocomplete="off" />
+      </div>
+
+      <div class="chips" id="brandChips" role="group" aria-label="Filter merk"></div>
+
+      <p class="result-count" id="resultCount"></p>
+      <div class="grid" id="productGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <strong>Tidak ada produk yang cocok</strong>
+        Coba kata kunci lain, atau pilih merk "Semua".
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="f-name" id="footerName">Nama Toko Kamu</div>
+        <div id="footerAddress">Alamat toko kamu</div>
+        <div class="footer-links">
+          <a id="footerMaps" href="#" target="_blank" rel="noopener">Lihat di Google Maps</a>
+          <a id="footerWa" href="#" target="_blank" rel="noopener">Chat WhatsApp</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal detail produk -->
+    <div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="Detail produk">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="m-title">Detail Produk</div>
+          <button class="btn-close" id="btnCloseModal" type="button" aria-label="Tutup detail">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- Lightbox foto layar penuh -->
+    <div class="lightbox" id="lightbox" aria-label="Foto produk layar penuh">
+      <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Tutup foto">✕</button>
+      <div class="lb-stage" id="lbStage">
+        <img id="lbImg" alt="Foto produk ukuran penuh" />
+      </div>
+      <div class="lb-bar">
+        <button class="lb-btn" id="lbPrev" type="button" aria-label="Foto sebelumnya">‹</button>
+        <button class="lb-btn" id="lbZoomOut" type="button" aria-label="Perkecil">−</button>
+        <span class="lb-counter" id="lbCounter">1 / 1</span>
+        <button class="lb-btn" id="lbZoomIn" type="button" aria-label="Perbesar">+</button>
+        <button class="lb-btn" id="lbNext" type="button" aria-label="Foto berikutnya">›</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+
+      /* ================================================================
+         1) CONFIG — DATA TOKO KAMU
+         ================================================================
+         Ini SATU-SATUNYA tempat mengganti data toko. Ganti teks di
+         dalam tanda kutip dengan data toko kamu sendiri:
+
+         - namaToko   : nama toko kamu, tampil di header & footer.
+         - kota       : kota lokasi toko, tampil di bawah nama toko.
+         - nomorWA    : nomor WhatsApp toko, format internasional
+                        TANPA tanda + dan TANPA angka 0 di depan.
+                        Contoh: nomor 0812-3456-7890 ditulis menjadi
+                        "6281234567890".
+         - alamat     : alamat lengkap toko, tampil di footer.
+         - linkMaps   : link Google Maps toko kamu (dari tombol
+                        "Bagikan" di Google Maps → "Salin link").
+         - logo       : alamat gambar logo toko. Boleh dikosongkan
+                        ("") — nanti tampil kotak inisial nama toko.
+                        Bisa juga memakai link foto Google Drive
+                        dengan format thumbnail (lihat tutorial di
+                        bagian atas file ini).
+         - garansiToko: ketentuan garansi dari toko kamu sendiri.
+                        durasi    = berapa lama garansi berlaku.
+                        cakupan   = apa saja yang ditanggung.
+                        pengecualian = apa saja yang TIDAK ditanggung.
+         ================================================================ */
+      /* ================================================================
+         DATA DINAMIS — dibaca dari Google Sheet "Katalog Publik"
+         (diisi generator v2 dari Airtable). Harga di Sheet dalam
+         ribuan rupiah (2300 = Rp2.300.000), dikali 1000 di sini.
+         Profil dipilih lewat ?p=<profil_id>, default garem-store.
+         Tanpa parameter = Garem Store (tautan Fase 1 tetap jalan).
+         ?p= yang tidak dikenal -> halaman indeks daftar profil.
+         Refresh otomatis tiap 60 detik (Lapis B, Fase 3).
+         ================================================================ */
+      var ID_SHEET = "1FwKgaL9nKARNuJSIAtbI8p4MnASPxI_BsjypKpcAgm0";
+      var PARAM_P = (new URLSearchParams(window.location.search).get("p") || "").trim().toLowerCase();
+      var TANDA_DATA = "";
+
+      var CONFIG = {
+        namaToko: "Garem Store",
+        kota: "",
+        nomorWA: "6285129964765",
+        alamat: "",
+        linkMaps: "",
+        logo: "",
+        garansiToko: { durasi: "", cakupan: "", pengecualian: "" }
+      };
+
+      function gvizAmbil(namaTab) {
+        var url = "https://docs.google.com/spreadsheets/d/" + ID_SHEET +
+          "/gviz/tq?tqx=out:json&headers=1&sheet=" + encodeURIComponent(namaTab);
+        return fetch(url).then(function (r) { return r.text(); }).then(function (t) {
+          var json = JSON.parse(t.substring(t.indexOf("{"), t.lastIndexOf("}") + 1));
+          var cols = json.table.cols.map(function (c) { return c.label; });
+          return (json.table.rows || []).map(function (r) {
+            var o = {};
+            (r.c || []).forEach(function (cell, i) { o[cols[i]] = cell ? cell.v : ""; });
+            return o;
+          });
+        });
+      }
+      function teksGB(nilai) {
+        var s = String(nilai == null ? "" : nilai).trim();
+        if (!s) return "";
+        if (/gb$/i.test(s)) return s.toUpperCase().replace("GB", " GB");
+        return s + " GB";
+      }
+      function muatData(pertama) {
+        return Promise.all([gvizAmbil("Profil"), gvizAmbil("Katalog")]).then(function (hasil) {
+          var profilRows = hasil[0], katalogRows = hasil[1];
+          PROFILS = profilRows.filter(function (r) {
+            return String(r.profil_id || "").trim() !== "";
+          });
+          var slug = PARAM_P || "garem-store";
+          var profil = null;
+          PROFILS.forEach(function (r) {
+            if (String(r.profil_id).trim().toLowerCase() === slug) profil = r;
+          });
+          if (!profil) { renderIndeksProfil(); return; }
+          PROFIL_AKTIF = profil;
+          CONFIG = {
+            namaToko: profil["Nama Toko"] || "Garem Store",
+            kota: "",
+            nomorWA: (function (no) {
+              no = String(no || "").replace(/[^0-9]/g, "");
+              if (no.charAt(0) === "0") return "62" + no.slice(1);
+              if (no.charAt(0) === "8") return "62" + no;
+              return no;
+            })(profil.nomor_wa),
+            alamat: profil.alamat || "",
+            linkMaps: "",
+            logo: profil.logo_url || "",
+            garansiToko: { durasi: profil["Garansi Toko"] || "", cakupan: "", pengecualian: "" }
+          };
+          if (profil.warna_tema) {
+            document.documentElement.style.setProperty("--accent", profil.warna_tema);
+          }
+          var baru = katalogRows.filter(function (r) {
+            return String(r.Profil || "").trim().toLowerCase() === slug;
+          }).map(function (r) {
+            var harga = Number(r.Harga) || 0;
+            var nama = String(r.Model || "");
+            return {
+              merk: String(r.Merk || ""),
+              nama: nama,
+              ram: teksGB(r.RAM),
+              storage: teksGB(r.Storage),
+              warna: String(r.Warna || ""),
+              hargaPasang: harga * 1000,
+              stok: Number(r.Stok) || 0,
+              kelengkapan: String(r.Kelengkapan || ""),
+              kondisi: /NEW/i.test(nama) ? "Baru, segel" : "Bekas",
+              foto: r.Foto ? String(r.Foto).split("|").map(function (s) { return s.trim(); }).filter(function (s) { return s; }) : [],
+              spek: {
+                chipset: String(r.Chipset || ""),
+                layar: String(r.Layar || ""),
+                kamera: String(r.Kamera || ""),
+                baterai: String(r.Baterai || ""),
+                os: String(r.OS || ""),
+                tahunRilis: r["Tahun Rilis"] ? Number(r["Tahun Rilis"]) : ""
+              },
+              imei: String(r.IMEI || ""),
+              garansiResmi: String(r["Garansi Resmi"] || "")
+            };
+          });
+          var tanda = JSON.stringify({ p: slug, produk: baru, toko: CONFIG });
+          if (!pertama && tanda === TANDA_DATA) return;
+          TANDA_DATA = tanda;
+          PRODUK = baru;
+          renderToko();
+          renderChips();
+          renderGrid();
+          var jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          var rc = $("resultCount");
+          if (rc && rc.textContent) rc.textContent = rc.textContent + " \u2022 Diperbarui " + jam;
+        }).catch(function () {
+          var rc = $("resultCount");
+          if (rc) rc.textContent = "Gagal memuat data katalog. Periksa koneksi lalu muat ulang halaman.";
+        });
+      }
+      function renderIndeksProfil() {
+        document.title = "Katalog Toko";
+        $("storeName").textContent = "Katalog Toko";
+        $("storeCity").textContent = "Pilih toko";
+        $("brandChips").innerHTML = "";
+        $("resultCount").textContent = "Profil tidak ditemukan \u2014 pilih salah satu toko di bawah ini:";
+        var aktif = PROFILS.filter(function (r) { return String(r.aktif || "").toLowerCase() === "ya"; });
+        $("productGrid").innerHTML = aktif.map(function (r) {
+          var slug = String(r.profil_id);
+          return '<a class="card" style="text-decoration:none" href="?p=' + esc(slug) + '">' +
+            '<span class="card-body"><span class="card-brand">TOKO</span>' +
+            '<span class="card-name">' + esc(r["Nama Toko"] || slug) + "</span>" +
+            '<span class="card-meta">' + esc(r.alamat || "") + "</span>" +
+            '<span class="card-price">Buka katalog \u203a</span></span></a>';
+        }).join("");
+        $("emptyState").hidden = true;
+      }
+
+      /* ================================================================
+         FOTO PLACEHOLDER (tidak perlu diubah)
+         Gambar contoh bertuliskan "FOTO PRODUK KAMU". Dipakai selama
+         kamu belum mengisi foto asli di data produk di bawah.
+         ================================================================ */
+      var FOTO_CONTOH_1 = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='1000'%20viewBox='0%200%20800%201000'%3E%3Crect%20width='800'%20height='1000'%20fill='%23122440'/%3E%3Crect%20x='255'%20y='170'%20width='290'%20height='540'%20rx='34'%20fill='none'%20stroke='%2360a5fa'%20stroke-width='10'/%3E%3Ccircle%20cx='400'%20cy='635'%20r='16'%20fill='%2360a5fa'/%3E%3Ctext%20x='400'%20y='812'%20font-family='Arial'%20font-size='42'%20font-weight='bold'%20fill='%23ffffff'%20text-anchor='middle'%3EFOTO%20PRODUK%20KAMU%3C/text%3E%3Ctext%20x='400'%20y='862'%20font-family='Arial'%20font-size='25'%20fill='%2393a7c6'%20text-anchor='middle'%3Eganti%20dengan%20foto%20unit%20kamu%3C/text%3E%3C/svg%3E";
+      var FOTO_CONTOH_2 = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='1000'%20viewBox='0%200%20800%201000'%3E%3Crect%20width='800'%20height='1000'%20fill='%231a2c4d'/%3E%3Crect%20x='255'%20y='170'%20width='290'%20height='540'%20rx='34'%20fill='none'%20stroke='%2393a7c6'%20stroke-width='10'/%3E%3Ccircle%20cx='400'%20cy='635'%20r='16'%20fill='%2393a7c6'/%3E%3Ctext%20x='400'%20y='812'%20font-family='Arial'%20font-size='42'%20font-weight='bold'%20fill='%23ffffff'%20text-anchor='middle'%3EFOTO%20PRODUK%20KAMU%3C/text%3E%3Ctext%20x='400'%20y='862'%20font-family='Arial'%20font-size='25'%20fill='%2393a7c6'%20text-anchor='middle'%3Efoto%20kedua%20unit%20kamu%3C/text%3E%3C/svg%3E";
+
+      /* ================================================================
+         2) DATA PRODUK — DAFTAR HP YANG KAMU JUAL
+         ================================================================
+         Satu blok { ... } = satu produk. Untuk menambah produk,
+         SALIN satu blok penuh (dari "{" sampai "},"), tempel di
+         bawahnya, lalu ganti isinya. Untuk menghapus produk, hapus
+         bloknya. Jangan lupa koma "," di antara blok.
+
+         Arti tiap kolom:
+         - merk        : merk HP, mis. "Samsung", "Xiaomi", "Oppo".
+                         Merk ini otomatis jadi tombol filter di
+                         bagian atas katalog.
+         - nama        : nama/seri HP, mis. "Galaxy A15 4G".
+         - ram         : RAM, mis. "8 GB".
+         - storage     : memori internal, mis. "256 GB".
+         - warna       : warna unit, mis. "Hitam".
+         - hargaPasang : harga yang TAMPIL ke pembeli, angka saja
+                         TANPA titik/koma, mis. 2500000.
+                         Nanti otomatis tampil sebagai Rp2.500.000.
+         - stok        : jumlah unit ready, mis. 1. Isi 0 kalau habis.
+         - kelengkapan : mis. "Fullset (HP, charger, dus)".
+         - kondisi     : mis. "Bekas, mulus, normal semua".
+         - foto        : DAFTAR alamat foto unit (boleh lebih dari
+                         satu). Foto Google Drive ditulis dengan
+                         format:
+                           "https://drive.google.com/thumbnail?id=<ID>&sz=w1000"
+                         Ganti <ID> dengan ID file foto kamu (cara
+                         mengambil ID ada di tutorial atas file ini).
+         - spek        : spesifikasi singkat unit.
+                           tahunRilis = tahun HP ini dirilis, angka
+                           saja, mis. 2024. Penting untuk aturan
+                           garansi resmi di bawah.
+         - imei        : nomor IMEI unit. Kalau dikosongkan (""),
+                         baris IMEI TIDAK tampil di detail produk.
+         - garansiResmi: keterangan garansi resmi dari hasil cek IMEI
+                         (mis. lewat iunlocker atau situs resmi merk).
+                         ATURAN TAMPIL OTOMATIS: teks ini hanya
+                         tampil kalau tahunRilis 2005 ke atas. Untuk
+                         produk rilis di bawah 2005 (atau kolom ini
+                         kosong), katalog otomatis menulis
+                         "mengikuti IMEI unit".
+         ================================================================ */
+      var PRODUK = [];
+      var PROFILS = [];
+      var PROFIL_AKTIF = null;
+
+      /* ================================================================
+         MULAI DARI SINI KE BAWAH = MESIN KATALOG.
+         Bagian ini tidak perlu diubah. Ubah hanya CONFIG dan
+         DATA PRODUK di atas.
+         ================================================================ */
+      var state = { merk: "Semua", cari: "" };
+      var produkAktif = null;
+
+      function formatRupiah(angka) {
+        if (!angka) return "Tanya harga";
+        return "Rp" + Number(angka).toLocaleString("id-ID");
+      }
+      function esc(teks) {
+        return String(teks == null ? "" : teks)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function $(id) { return document.getElementById(id); }
+
+      /* ---------- Header & footer dari CONFIG ---------- */
+      function renderToko() {
+        document.title = "Katalog " + CONFIG.namaToko;
+        $("storeName").textContent = CONFIG.namaToko;
+        $("storeCity").textContent = CONFIG.kota || "";
+        $("storeCity").style.display = CONFIG.kota ? "" : "none";
+        $("footerName").textContent = CONFIG.namaToko;
+        $("footerAddress").textContent = CONFIG.alamat;
+        $("footerMaps").href = CONFIG.linkMaps || "#";
+        $("footerMaps").style.display = CONFIG.linkMaps ? "" : "none";
+        $("footerWa").href = "https://wa.me/" + CONFIG.nomorWA;
+        if (CONFIG.logo) {
+          $("logoBox").innerHTML = '<img src="' + esc(CONFIG.logo) + '" alt="Logo ' + esc(CONFIG.namaToko) + '" />';
+        } else {
+          var kataNama = String(CONFIG.namaToko || "?").trim().split(/\s+/);
+          var inisial = (kataNama[0] ? kataNama[0].charAt(0) : "?") +
+            (kataNama[1] ? kataNama[1].charAt(0) : "");
+          $("logoBox").innerHTML =
+            '<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">' +
+            '<rect width="52" height="52" fill="#122440"/>' +
+            '<text x="26" y="32" font-family="Arial" font-size="18" font-weight="bold" fill="#93a7c6" text-anchor="middle">' + esc(inisial.toUpperCase()) + '</text></svg>';
+        }
+      }
+
+      /* ---------- Chip filter merk ---------- */
+      function renderChips() {
+        var merkUnik = [];
+        PRODUK.forEach(function (p) { if (merkUnik.indexOf(p.merk) === -1) merkUnik.push(p.merk); });
+        var semua = ["Semua"].concat(merkUnik);
+        $("brandChips").innerHTML = semua.map(function (m) {
+          return '<button type="button" class="chip' + (state.merk === m ? " active" : "") +
+            '" data-merk="' + esc(m) + '">' + esc(m) + "</button>";
+        }).join("");
+        Array.prototype.forEach.call($("brandChips").querySelectorAll(".chip"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.merk = btn.getAttribute("data-merk");
+            renderChips(); renderGrid();
+          });
+        });
+      }
+
+      /* ---------- Grid produk ---------- */
+      function produkTersaring() {
+        var kata = state.cari.trim().toLowerCase();
+        return PRODUK.filter(function (p) {
+          if (state.merk !== "Semua" && p.merk !== state.merk) return false;
+          if (!kata) return true;
+          var gabungan = (p.merk + " " + p.nama + " " + p.warna + " " + p.ram + " " + p.storage).toLowerCase();
+          return gabungan.indexOf(kata) !== -1;
+        });
+      }
+      function renderGrid() {
+        var daftar = produkTersaring();
+        $("resultCount").textContent = "Menampilkan " + daftar.length + " produk";
+        $("emptyState").hidden = daftar.length > 0;
+        $("productGrid").innerHTML = daftar.map(function (p) {
+          var idx = PRODUK.indexOf(p);
+          var foto = (p.foto && p.foto.length) ? p.foto[0] : FOTO_CONTOH_1;
+          var badge = p.stok > 0
+            ? '<span class="badge">Stok ' + p.stok + "</span>"
+            : '<span class="badge habis">Habis</span>';
+          return '<button type="button" class="card" data-idx="' + idx + '">' +
+            '<span class="card-photo"><img src="' + esc(foto) + '" alt="Foto ' + esc(p.nama) + '" loading="lazy" /></span>' +
+            '<span class="card-body">' +
+              '<span class="card-brand">' + esc(p.merk) + "</span>" +
+              '<span class="card-name">' + esc(p.nama) + "</span>" +
+              '<span class="card-meta">' + esc(p.ram) + " / " + esc(p.storage) + " • " + esc(p.warna) + "</span>" +
+              '<span class="card-price">' + formatRupiah(p.hargaPasang) + "</span>" +
+              '<span class="card-foot">' + badge + '<span class="card-detail-hint">Lihat Detail ›</span></span>' +
+            "</span></button>";
+        }).join("");
+        Array.prototype.forEach.call($("productGrid").querySelectorAll(".card"), function (card) {
+          card.addEventListener("click", function () {
+            bukaDetail(parseInt(card.getAttribute("data-idx"), 10));
+          });
+        });
+      }
+
+      /* ---------- Modal detail produk ---------- */
+      function teksGaransiResmi(p) {
+        var tahun = p.spek && p.spek.tahunRilis ? parseInt(p.spek.tahunRilis, 10) : 0;
+        if (tahun >= 2005 && p.garansiResmi) return p.garansiResmi;
+        return "Garansi resmi mengikuti IMEI unit — silakan cek statusnya lewat situs resmi merk atau layanan cek IMEI (mis. iunlocker) dengan nomor IMEI unit ini.";
+      }
+      function bukaDetail(idx) {
+        var p = PRODUK[idx];
+        if (!p) return;
+        produkAktif = p;
+        var fotos = (p.foto && p.foto.length) ? p.foto : [FOTO_CONTOH_1];
+        var spek = p.spek || {};
+        var barisSpek = "";
+        function baris(label, nilai) {
+          if (nilai === undefined || nilai === null || nilai === "") return "";
+          return "<tr><th>" + esc(label) + "</th><td>" + esc(nilai) + "</td></tr>";
+        }
+        barisSpek += baris("Chipset", spek.chipset);
+        barisSpek += baris("Layar", spek.layar);
+        barisSpek += baris("Kamera", spek.kamera);
+        barisSpek += baris("Baterai", spek.baterai);
+        barisSpek += baris("Sistem Operasi", spek.os);
+        barisSpek += baris("Tahun Rilis", spek.tahunRilis);
+        if (p.imei) barisSpek += baris("IMEI", p.imei);
+
+        var thumbs = fotos.map(function (f, i) {
+          return '<button type="button" class="thumb' + (i === 0 ? " active" : "") + '" data-i="' + i + '" aria-label="Lihat foto ke-' + (i + 1) + '">' +
+            '<img src="' + esc(f) + '" alt="Foto ' + esc(p.nama) + " ke-" + (i + 1) + '" /></button>';
+        }).join("");
+
+        var pesanWA = "Halo " + CONFIG.namaToko + ", saya mau tanya produk " +
+          p.nama + " (" + p.ram + " / " + p.storage + ", " + p.warna + ") " +
+          (p.hargaPasang ? "harga " + formatRupiah(p.hargaPasang) + ". " : "harganya berapa? ") +
+          "Masih ready?";
+        var linkWA = "https://wa.me/" + CONFIG.nomorWA + "?text=" + encodeURIComponent(pesanWA);
+
+        var chipsHtml = "";
+        function chip(label, nilai) {
+          if (nilai === undefined || nilai === null || nilai === "") return "";
+          return '<span class="info-chip">' + esc(label) + " <b>" + esc(nilai) + "</b></span>";
+        }
+        chipsHtml += chip("RAM", p.ram);
+        chipsHtml += chip("Storage", p.storage);
+        chipsHtml += chip("Warna", p.warna);
+        chipsHtml += '<span class="info-chip">Stok <b>' + (p.stok > 0 ? p.stok + " unit" : "Habis") + "</b></span>";
+        chipsHtml += chip("Kondisi", p.kondisi);
+        chipsHtml += chip("Kelengkapan", p.kelengkapan);
+        var gt = CONFIG.garansiToko || {};
+        var garansiTokoHtml = "";
+        if (gt.durasi || gt.cakupan || gt.pengecualian) {
+          garansiTokoHtml = '<div class="warranty-box"><h4>Garansi Toko</h4>' +
+            (gt.durasi ? "<p><b>" + esc(gt.durasi) + "</b></p>" : "") +
+            (gt.cakupan ? "<p>" + esc(gt.cakupan) + "</p>" : "") +
+            (gt.pengecualian ? "<p>" + esc(gt.pengecualian) + "</p>" : "") + "</div>";
+        } else {
+          garansiTokoHtml = '<div class="warranty-box"><h4>Garansi Toko</h4><p>Ketentuan garansi toko belum diisi \u2014 silakan chat WhatsApp untuk detail.</p></div>';
+        }
+
+        $("modalBody").innerHTML =
+          '<div>' +
+            '<div class="gallery-main" id="galleryMain" role="button" tabindex="0" aria-label="Perbesar foto" title="Klik untuk memperbesar foto">' +
+              '<img id="galleryImg" src="' + esc(fotos[0]) + '" alt="Foto ' + esc(p.nama) + '" />' +
+              '<span class="gallery-zoom-hint">Klik foto untuk zoom</span>' +
+            "</div>" +
+            '<div class="thumbs" id="galleryThumbs">' + thumbs + "</div>" +
+          "</div>" +
+          "<div>" +
+            '<div class="d-brand">' + esc(p.merk) + "</div>" +
+            '<div class="d-name">' + esc(p.nama) + "</div>" +
+            '<div class="d-price">' + formatRupiah(p.hargaPasang) + "</div>" +
+            '<div class="info-chips">' + chipsHtml + "</div>" +
+            (barisSpek ? '<h3 class="section-title">Spesifikasi</h3><table class="spec">' + barisSpek + "</table>" : "") +
+            '<h3 class="section-title">Garansi</h3>' +
+            garansiTokoHtml +
+            '<div class="warranty-box"><h4>Garansi Resmi</h4>' +
+              "<p>" + esc(teksGaransiResmi(p)) + "</p></div>" +
+            '<div class="modal-actions">' +
+              '<a class="btn-wa" href="' + linkWA + '" target="_blank" rel="noopener">' +
+                '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.8-2.8 1.1-3.2c.3-.4.7-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>' +
+                "Chat WhatsApp</a>" +
+              '<button type="button" class="btn-share-detail" id="btnShareProduct">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>' +
+                "Bagikan</button>" +
+            "</div>" +
+          "</div>";
+
+        /* Galeri: klik thumbnail mengganti foto utama */
+        var imgUtama = $("galleryImg");
+        Array.prototype.forEach.call($("galleryThumbs").querySelectorAll(".thumb"), function (t) {
+          t.addEventListener("click", function () {
+            var i = parseInt(t.getAttribute("data-i"), 10);
+            imgUtama.src = fotos[i];
+            Array.prototype.forEach.call($("galleryThumbs").querySelectorAll(".thumb"), function (x) { x.classList.remove("active"); });
+            t.classList.add("active");
+          });
+        });
+        /* Foto utama diklik → lightbox layar penuh */
+        function bukaDariGaleri() {
+          var i = fotos.indexOf(imgUtama.getAttribute("src"));
+          bukaLightbox(fotos, i < 0 ? 0 : i);
+        }
+        $("galleryMain").addEventListener("click", bukaDariGaleri);
+        $("galleryMain").addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bukaDariGaleri(); }
+        });
+        $("btnShareProduct").addEventListener("click", function () { bagikanProduk(p); });
+
+        $("detailOverlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function tutupDetail() {
+        $("detailOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        produkAktif = null;
+      }
+
+      /* ---------- Lightbox + zoom ---------- */
+      var lb = { fotos: [], idx: 0, scale: 1, tx: 0, ty: 0 };
+      function terapkanZoom() {
+        $("lbImg").style.transform =
+          "translate(calc(-50% + " + lb.tx + "px), calc(-50% + " + lb.ty + "px)) scale(" + lb.scale + ")";
+      }
+      function resetZoom() { lb.scale = 1; lb.tx = 0; lb.ty = 0; terapkanZoom(); }
+      function tampilFotoLb() {
+        $("lbImg").src = lb.fotos[lb.idx];
+        $("lbCounter").textContent = (lb.idx + 1) + " / " + lb.fotos.length;
+        resetZoom();
+      }
+      function bukaLightbox(fotos, idx) {
+        lb.fotos = fotos; lb.idx = idx || 0;
+        $("lightbox").classList.add("open");
+        tampilFotoLb();
+      }
+      function tutupLightbox() { $("lightbox").classList.remove("open"); }
+      function setScale(s) {
+        lb.scale = Math.min(5, Math.max(1, s));
+        if (lb.scale === 1) { lb.tx = 0; lb.ty = 0; }
+        terapkanZoom();
+      }
+      function langkahFoto(arah) {
+        var n = lb.fotos.length;
+        if (n < 2) return;
+        lb.idx = (lb.idx + arah + n) % n;
+        tampilFotoLb();
+      }
+
+      /* ---------- Bagikan (Web Share API + fallback salin link) ---------- */
+      var toastTimer = null;
+      function tampilToast(pesan) {
+        var t = $("toast");
+        t.textContent = pesan;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+      }
+      function salinLink(url) {
+        function selesai() { tampilToast("Link tersalin"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(selesai, function () { salinManual(url, selesai); });
+        } else { salinManual(url, selesai); }
+      }
+      function salinManual(url, selesai) {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* abaikan */ }
+        document.body.removeChild(ta); selesai();
+      }
+      function bagikan(judul, teks) {
+        var url = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: judul, text: teks, url: url }).catch(function () { /* dibatalkan pengguna */ });
+        } else {
+          salinLink(url);
+        }
+      }
+      function bagikanProduk(p) {
+        bagikan(p.nama + " — " + CONFIG.namaToko,
+          p.merk + " " + p.nama + " (" + p.ram + " / " + p.storage + ", " + p.warna + ") — " +
+          formatRupiah(p.hargaPasang) + " di " + CONFIG.namaToko);
+      }
+
+      /* ---------- Pasang semua event ---------- */
+      function init() {
+        renderToko();
+        $("resultCount").textContent = "Memuat katalog\u2026";
+        muatData(true);
+        setInterval(function () { muatData(false); }, 60000);
+
+        $("searchInput").addEventListener("input", function (e) {
+          state.cari = e.target.value;
+          renderGrid();
+        });
+        $("btnShareCatalog").addEventListener("click", function () {
+          bagikan("Katalog " + CONFIG.namaToko,
+            "Lihat katalog HP di " + CONFIG.namaToko + " (" + CONFIG.kota + ")");
+        });
+        $("btnCloseModal").addEventListener("click", tutupDetail);
+        $("detailOverlay").addEventListener("click", function (e) {
+          if (e.target === $("detailOverlay")) tutupDetail();
+        });
+
+        /* Lightbox: tombol-tombol */
+        $("lbClose").addEventListener("click", tutupLightbox);
+        $("lbZoomIn").addEventListener("click", function () { setScale(lb.scale * 1.3); });
+        $("lbZoomOut").addEventListener("click", function () { setScale(lb.scale / 1.3); });
+        $("lbPrev").addEventListener("click", function () { langkahFoto(-1); });
+        $("lbNext").addEventListener("click", function () { langkahFoto(1); });
+
+        var stage = $("lbStage"), img = $("lbImg");
+        /* Zoom dengan roda mouse */
+        stage.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          setScale(lb.scale * (e.deltaY < 0 ? 1.15 : 0.87));
+        }, { passive: false });
+        /* Klik dua kali: zoom masuk / keluar */
+        stage.addEventListener("dblclick", function () {
+          setScale(lb.scale > 1 ? 1 : 2.5);
+        });
+        /* Geser (drag) saat zoom + cubit (pinch) dua jari */
+        var pointers = {}, pinchAwal = null, dragAwal = null;
+        stage.addEventListener("pointerdown", function (e) {
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (Object.keys(pointers).length === 2) {
+            var pts = Object.values(pointers);
+            pinchAwal = { jarak: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale: lb.scale };
+            dragAwal = null;
+          } else if (lb.scale > 1) {
+            dragAwal = { x: e.clientX - lb.tx, y: e.clientY - lb.ty };
+          }
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener("pointermove", function (e) {
+          if (!pointers[e.pointerId]) return;
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (pinchAwal && Object.keys(pointers).length === 2) {
+            var pts = Object.values(pointers);
+            var jarak = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            setScale(pinchAwal.scale * (jarak / pinchAwal.jarak));
+          } else if (dragAwal) {
+            lb.tx = e.clientX - dragAwal.x;
+            lb.ty = e.clientY - dragAwal.y;
+            terapkanZoom();
+          }
+        });
+        function lepasPointer(e) {
+          delete pointers[e.pointerId];
+          if (Object.keys(pointers).length < 2) pinchAwal = null;
+          if (Object.keys(pointers).length === 0) dragAwal = null;
+        }
+        stage.addEventListener("pointerup", lepasPointer);
+        stage.addEventListener("pointercancel", lepasPointer);
+        img.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            if ($("lightbox").classList.contains("open")) tutupLightbox();
+            else if ($("detailOverlay").classList.contains("open")) tutupDetail();
+          }
+          if ($("lightbox").classList.contains("open")) {
+            if (e.key === "ArrowRight") langkahFoto(1);
+            if (e.key === "ArrowLeft") langkahFoto(-1);
+          }
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
