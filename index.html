@@ -502,13 +502,14 @@
               stok: Number(r.Stok) || 0,
               kelengkapan: String(r.Kelengkapan || ""),
               kondisi: /NEW/i.test(nama) ? "Baru, segel" : "Bekas",
-              foto: r.Foto ? [String(r.Foto)] : [],
+              foto: r.Foto ? String(r.Foto).split("|").map(function (s) { return s.trim(); }).filter(function (s) { return s; }) : [],
               spek: {
                 chipset: String(r.Chipset || ""),
                 layar: String(r.Layar || ""),
                 kamera: String(r.Kamera || ""),
                 baterai: String(r.Baterai || ""),
                 os: String(r.OS || ""),
+                extRam: String(r["Extended RAM"] || ""),
                 tahunRilis: r["Tahun Rilis"] ? Number(r["Tahun Rilis"]) : ""
               },
               imei: String(r.IMEI || ""),
@@ -721,6 +722,7 @@
         barisSpek += baris("Kamera", spek.kamera);
         barisSpek += baris("Baterai", spek.baterai);
         barisSpek += baris("Sistem Operasi", spek.os);
+        barisSpek += baris("Extended RAM", spek.extRam);
         barisSpek += baris("Tahun Rilis", spek.tahunRilis);
         if (p.imei) barisSpek += baris("IMEI", p.imei);
 
