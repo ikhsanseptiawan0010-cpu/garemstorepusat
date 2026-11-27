@@ -225,9 +225,9 @@
         background: var(--wa); color: #06280f; font-weight: 800; text-decoration: none;
         border-radius: 12px; padding: 13px 16px; min-height: 3rem;
       }
-      .btn-wa svg { width: 20px; height: 20px; }
-      .badge-wa { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--wa); color: #06280f; cursor: pointer; flex: 0 0 auto; }
-      .badge-wa svg { width: 18px; height: 18px; }
+      .btn-wa img { width: 20px; height: 20px; border-radius: 5px; }
+      .badge-wa { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: transparent; cursor: pointer; flex: 0 0 auto; }
+      .badge-wa img { width: 30px; height: 30px; display: block; border-radius: 8px; }
       .btn-share-detail {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
         background: var(--card); color: var(--text); font-weight: 700;
@@ -675,7 +675,7 @@
           return gabungan.indexOf(kata) !== -1;
         });
       }
-      var WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.8-2.8 1.1-3.2c.3-.4.7-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>';
+      var WA_IMG = '<img src="wa-logo.png" alt="WhatsApp" width="30" height="30">';
 
       function renderGrid() {
         var daftar = produkTersaring();
@@ -690,7 +690,7 @@
             "Masih ready?";
           var linkWAKartu = "https://wa.me/" + CONFIG.nomorWA + "?text=" + encodeURIComponent(pesanWAKartu);
           var badge = p.stok > 0
-            ? '<span class="badge-wa" data-wa="' + esc(linkWAKartu) + '" role="button" aria-label="Chat WhatsApp" title="Chat WhatsApp">' + WA_SVG + "</span>"
+            ? '<span class="badge-wa" data-wa="' + esc(linkWAKartu) + '" role="button" aria-label="Chat WhatsApp" title="Chat WhatsApp">' + WA_IMG + "</span>"
             : '<span class="badge habis">Habis</span>';
           return '<button type="button" class="card" data-idx="' + idx + '">' +
             '<span class="card-photo"><img src="' + esc(foto) + '" alt="Foto ' + esc(p.nama) + '" loading="lazy" /></span>' +
@@ -795,7 +795,7 @@
               "<p>" + esc(teksGaransiResmi(p)) + "</p></div>" +
             '<div class="modal-actions">' +
               '<a class="btn-wa" href="' + linkWA + '" target="_blank" rel="noopener">' +
-                '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.8-2.8 1.1-3.2c.3-.4.7-.5.9-.5h.6c.2 0 .5 0 .7.6l.9 2.2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>' +
+                '<img src="wa-logo.png" alt="" width="20" height="20">' +
                 "Chat WhatsApp</a>" +
               '<button type="button" class="btn-share-detail" id="btnShareProduct">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>' +
